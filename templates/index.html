@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Resume Screener</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">RECRUITMENT TOOLKIT</p>
+      <h1>AI Resume Screener</h1>
+      <p class="sub">Compare resumes with a job description using explainable text similarity and skill matching.</p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+
+    <section class="panel">
+      <form method="post" enctype="multipart/form-data">
+        <label for="job_description">Job description</label>
+        <textarea id="job_description" name="job_description" rows="8" required
+          placeholder="Paste the role responsibilities, required skills and qualifications...">{{ job_description }}</textarea>
+        <label for="resumes">Upload resumes (PDF, DOCX or TXT)</label>
+        <input id="resumes" name="resumes" type="file" accept=".pdf,.docx,.txt" multiple required>
+        <button type="submit">Screen resumes</button>
+      </form>
+    </section>
+
+    {% if results %}
+    <section class="results">
+      <div class="results-head"><h2>Screening results</h2><span>{{ results|length }} resume(s)</span></div>
+      {% for item in results %}
+      <article class="result-card">
+        <div class="result-top">
+          <div><h3>{{ item.filename }}</h3><p class="muted">Text similarity: {{ item.similarity }}% · Skill coverage: {{ item.skill_match }}%</p></div>
+          <div class="score">{{ item.score }}<small>/100</small></div>
+        </div>
+        <div class="bar"><span style="width: {{ item.score }}%"></span></div>
+        <div class="skill-columns">
+          <div><h4>Matched skills</h4>
+            {% if item.matched_skills %}<p class="tags">{% for skill in item.matched_skills %}<span>{{ skill }}</span>{% endfor %}</p>{% else %}<p class="muted">No listed skills matched.</p>{% endif %}
+          </div>
+          <div><h4>Not detected</h4>
+            {% if item.missing_skills %}<p class="tags missing">{% for skill in item.missing_skills %}<span>{{ skill }}</span>{% endfor %}</p>{% else %}<p class="muted">No missing listed skills.</p>{% endif %}
+          </div>
+        </div>
+        <p class="notice">{{ item.note }}</p>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <footer>Responsible use: use this tool only to assist human review. Do not use its score to automatically reject candidates. Validate skills, experience and context directly.</footer>
+  </main>
+</body>
+</html>
